@@ -42,7 +42,7 @@ Client → Service quickstart-epp:80
         → vLLM serve /models（DeepSeek-V4-Flash-0731-W8A8）
 ```
 
-- 路由器：llm-d router standalone chart v0.9.0（本地 chart，见 `offline/charts/`）
+- 路由器：llm-d router standalone chart v1.0.0（本地 chart，见 `offline/charts/`）
 - EPP 插件：optimized-baseline（queue / kv-cache / prefix-cache / no-hit-lru）
 - 模型服务：`registry.cubestack.io:5000/suanova/vllm-metax:0.30.0-maca.ai3.9.0.1010-…`
   （离线包中为 `registry.cubestack.io:5000/suanova/vllm-metax:…`）
@@ -52,11 +52,11 @@ Client → Service quickstart-epp:80
 
 | 组件 | 镜像引用 | 离线 tar |
 |---|---|---|
-| EPP | `registry.cubestack.io:5000/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0` | `llm-d-router-endpoint-picker_v0.9.0.tar`（72 MB） |
+| EPP | `registry.cubestack.io:5000/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0` | `llm-d-router-endpoint-picker_v1.0.0.tar`（72 MB） |
 | Envoy | `registry.cubestack.io:5000/mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5` | `envoy_distroless-v1.39.5.tar`（117 MB） |
 | vLLM-MetaX | `registry.cubestack.io:5000/suanova/vllm-metax:0.30.0-maca.ai3.9.0.1010-…` | `vllm-metax_0.30.0-….tar`（14 GB，OCI archive） |
 | 验证 Pod | `registry.cubestack.io:5000/mirrors/docker.io/library/busybox:1.38.0` | `busybox_1.38.0.tar`（4.5 MB） |
-| Router chart | `llm-d-router-standalone:v0.9.0`（本地 tgz） | `charts/llm-d-router-standalone-v0.9.0.tgz` |
+| Router chart | `llm-d-router-standalone:v1.0.0`（本地 tgz） | `charts/llm-d-router-standalone-v1.0.0.tgz` |
 | GAIE CRD | v1.5.0（本地 yaml） | `crds/v1-manifests.yaml` |
 
 - 上游 chart 默认 Envoy 为 `distroless-v1.33.2`；本集群 registry 现成版本为
@@ -83,7 +83,7 @@ vllm/
     ├── deploy-offline.sh        # 离线一键部署（本地 chart + 本地 CRD）
     ├── images.lst
     ├── site-config.offline.env.example
-    ├── charts/llm-d-router-standalone-v0.9.0.tgz
+    ├── charts/llm-d-router-standalone-v1.0.0.tgz
     └── values/                  # 上游 values 副本
 ```
 
@@ -118,7 +118,7 @@ kubectl apply -f crds/v1-manifests.yaml
 kubectl wait --for=condition=Established crd/inferencepools.inference.networking.k8s.io --timeout=60s
 kubectl create namespace llmd-system --dry-run=client -o yaml | kubectl apply -f -
 helm upgrade --install quickstart oci://m.daocloud.io/ghcr.io/llm-d/charts/llm-d-router-standalone \
-  --version v0.9.0 -n llmd-system \
+  --version v1.0.0 -n llmd-system \
   -f <repo>/guides/recipes/router/base.values.yaml \
   -f <repo>/guides/optimized-baseline/router/optimized-baseline.values.yaml \
   -f router/values-mirror.values.yaml

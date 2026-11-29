@@ -14,7 +14,7 @@
 - 模型：`/mnt/cephfs/models/DeepSeek-V4-Flash-0731-W8A8`（共享 CephFS）
 - 镜像：默认 `registry.cubestack.io:5000/suanova/vllm-metax:0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64`
   （如尚未导入 registry/保存 tar，先执行 `../scripts/import-image.sh`）
-- EPP/Envoy 镜像：集群 registry 中的 v0.9.0 / v1.39.5
+- EPP/Envoy 镜像：集群 registry 中的 v1.0.0 / v1.39.5
 - 渲染：共用上级 `render.py`：`python3 ../../render.py <场景目录>`
 - 各场景使用独立 helm release（`quickstart-mn` / `quickstart-pd`），互不覆盖；
   但 GPU 资源互斥，切换前先卸载旧场景。

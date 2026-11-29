@@ -20,7 +20,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$DIR/../../../../../../" && pwd)"
 CHART="${CHART:-oci://m.daocloud.io/ghcr.io/llm-d/charts/llm-d-router-standalone}"
-CHART_VERSION="${CHART_VERSION:-v0.9.0}"
+CHART_VERSION="${CHART_VERSION:-v1.0.0}"
 
 MODE="${1:-deploy}"
 case "$MODE" in

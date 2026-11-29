@@ -12,10 +12,10 @@
 | 文件 | 内容 | 镜像引用 |
 |---|---|---|
 | `images/vllm-metax_0.27.0.tar` | MetaX vLLM 0.27.0（~24 GB） | `registry.cubestack.io:5000/suanova/vllm-metax:0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64` |
-| `images/llm-d-router-endpoint-picker_v0.9.0.tar` | llm-d EPP | `registry.cubestack.io:5000/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0` |
+| `images/llm-d-router-endpoint-picker_v1.0.0.tar` | llm-d EPP | `registry.cubestack.io:5000/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0` |
 | `images/envoy_distroless-v1.39.5.tar` | Envoy（EPP sidecar） | `registry.cubestack.io:5000/mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5` |
 | `images/busybox_1.38.0.tar` | 验证 Pod | `registry.cubestack.io:5000/mirrors/docker.io/library/busybox:1.38.0` |
-| `charts/llm-d-router-standalone-v0.9.0.tgz` | llm-d router chart（本地安装） | — |
+| `charts/llm-d-router-standalone-v1.0.0.tgz` | llm-d router chart（本地安装） | — |
 | `values/base.values.yaml`、`values/optimized-baseline.values.yaml` | 上游 values 副本 | — |
 | `../router/values-mirror.values.yaml` | 镜像引用覆盖（指向集群 registry） | — |
 | `../crds/v1-manifests.yaml` | GAIE v1.5.0 InferencePool CRD | — |

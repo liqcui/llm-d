@@ -38,8 +38,8 @@ VLLM_TAG="0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64"
 
 push "vllm-metax_0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64.tar" \
      "suanova/vllm-metax:$VLLM_TAG"
-push "llm-d-router-endpoint-picker_v0.9.0.tar" \
-     "mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0"
+push "llm-d-router-endpoint-picker_v1.0.0.tar" \
+     "mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0"
 push "envoy_distroless-v1.39.5.tar" \
      "mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5"
 push "busybox_1.38.0.tar" \

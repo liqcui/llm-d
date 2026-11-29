@@ -4,7 +4,7 @@
 #
 # 需要: skopeo；可达 harbor.isuanova.com（vllm-metax）与集群 registry。
 # 说明:
-#   - EPP 镜像原始来源 ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0；
+#   - EPP 镜像原始来源 ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0；
 #     本环境先经 m.daocloud.io 代理灌入集群 registry 后再导出。
 #   - Envoy 上游 chart 默认 docker.io/envoyproxy/envoy:distroless-v1.33.2；
 #     本环境使用 registry 中已有的 distroless-v1.39.5（平台同源，兼容）。
@@ -28,8 +28,8 @@ skopeo copy --src-tls-verify=false \
 
 echo "== EPP（集群 registry 中已导入）"
 skopeo copy --src-tls-verify=false \
-  "docker://$SRC_REGISTRY/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0" \
-  "docker-archive:$IMG/llm-d-router-endpoint-picker_v0.9.0.tar:$REF_BASE/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0"
+  "docker://$SRC_REGISTRY/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0" \
+  "docker-archive:$IMG/llm-d-router-endpoint-picker_v1.0.0.tar:$REF_BASE/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0"
 
 echo "== Envoy（集群 registry 已有版本）"
 skopeo copy --src-tls-verify=false \

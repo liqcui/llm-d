@@ -1,6 +1,6 @@
 # EPP 与 vLLM 交互及 Token 流程详解
 
-> 适用环境：llm-d router v0.9.0（standalone）+ MetaX vLLM 0.27.0（DeepSeek-V4-Flash-0731-W8A8）
+> 适用环境：llm-d router v1.0.0（standalone）+ MetaX vLLM 0.30.0（DeepSeek-V4-Flash-0731-W8A8）
 > 命名空间：`llmd-system`；模型服务：单机 Deployment，8×MXC550，端口 **25535**
 > 本文所有日志片段均来自本集群实测。
 
@@ -437,7 +437,7 @@ kubectl -n llmd-system logs deploy/quickstart-metax-vllm -f \
 
 ```bash
 V=guides/optimized-baseline/modelserver/gpu/metax/vllm
-helm upgrade quickstart $V/offline/charts/llm-d-router-standalone-v0.9.0.tgz -n llmd-system \
+helm upgrade quickstart $V/offline/charts/llm-d-router-standalone-v1.0.0.tgz -n llmd-system \
   -f guides/recipes/router/base.values.yaml \
   -f guides/optimized-baseline/router/optimized-baseline.values.yaml \
   -f $V/router/values-mirror.values.yaml --set router.epp.flags.v=5
@@ -498,7 +498,7 @@ curl -H "Authorization: Bearer $TOK" http://127.0.0.1:9090/metrics
 
 | 项 | 值 |
 |---|---|
-| EPP 镜像 | `registry.cubestack.io:5000/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0` |
+| EPP 镜像 | `registry.cubestack.io:5000/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0` |
 | Envoy 镜像 | `registry.cubestack.io:5000/mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5` |
 | vLLM 镜像 | `registry.cubestack.io:5000/suanova/vllm-metax:0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64` |
 | 模型 | `/mnt/cephfs/models/DeepSeek-V4-Flash-0731-W8A8`（官方 286.5 GB） |

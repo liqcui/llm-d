@@ -22,6 +22,9 @@ spec:
       spec:
         serviceAccountName: {{GUIDE_NAME}}-sa
         terminationGracePeriodSeconds: 60
+        # 跨节点 RoCE/MCCL 需要宿主网络与宿主 RDMA 接口
+        hostNetwork: true
+        dnsPolicy: ClusterFirstWithHostNet
         containers:
           - name: modelserver
             image: {{MODEL_SERVER_IMAGE}}

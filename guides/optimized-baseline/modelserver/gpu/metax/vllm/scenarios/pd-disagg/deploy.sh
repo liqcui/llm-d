@@ -15,7 +15,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VLLM_ROOT="$(cd "$DIR/../.." && pwd)"
 REPO_ROOT="$(cd "$DIR/../../../../../../../../" && pwd)"
-CHART="${CHART:-$VLLM_ROOT/offline/charts/llm-d-router-standalone-v0.9.0.tgz}"
+CHART="${CHART:-$VLLM_ROOT/offline/charts/llm-d-router-standalone-v1.0.0.tgz}"
 
 MODE="${1:-deploy}"
 case "$MODE" in

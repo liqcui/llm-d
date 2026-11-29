@@ -12,7 +12,7 @@ router:
     image:
       registry: registry.cubestack.io:5000/mirrors/ghcr.io/llm-d
       repository: llm-d-router-endpoint-picker
-      tag: v0.9.0
+      tag: v1.0.0
       pullPolicy: IfNotPresent
   proxy:
     image: registry.cubestack.io:5000/mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5

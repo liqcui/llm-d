@@ -16,7 +16,7 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ASSETS="$(cd "$DIR/.." && pwd)"          # vllm 资产目录（base/ router/ crds/ render.py）
-CHART="${CHART:-$DIR/charts/llm-d-router-standalone-v0.9.0.tgz}"
+CHART="${CHART:-$DIR/charts/llm-d-router-standalone-v1.0.0.tgz}"
 CRD="${CRD:-$ASSETS/crds/v1-manifests.yaml}"
 NAMESPACE="${NAMESPACE:-llmd-system}"
 GUIDE_NAME="${GUIDE_NAME:-quickstart}"
