@@ -27,6 +27,9 @@ spec:
     spec:
       serviceAccountName: {{GUIDE_NAME}}-sa
       terminationGracePeriodSeconds: 60
+      # NIXL/RDMA 跨节点需要宿主网络
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
       containers:
         - name: modelserver
           image: {{MODEL_SERVER_IMAGE}}
