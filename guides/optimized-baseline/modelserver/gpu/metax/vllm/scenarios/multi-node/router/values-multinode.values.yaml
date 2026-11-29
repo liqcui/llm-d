@@ -1,0 +1,18 @@
+## 场景 A：跨节点 LWS 的 InferencePool 配置
+## - 端口：vLLM 8000
+## - selector：只选 LWS leader（worker-index=0），避免选中 headless worker
+router:
+  modelServers:
+    targetPorts:
+      - number: 8000
+    matchLabels:
+      llm-d.ai/guide: vllm-multinode
+      leaderworkerset.sigs.k8s.io/worker-index: "0"
+  epp:
+    image:
+      registry: registry.cubestack.io:5000/mirrors/ghcr.io/llm-d
+      repository: llm-d-router-endpoint-picker
+      tag: v0.9.0
+      pullPolicy: IfNotPresent
+  proxy:
+    image: registry.cubestack.io:5000/mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5

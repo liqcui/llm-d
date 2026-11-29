@@ -189,3 +189,11 @@ SKIP_IMAGES=1 ./deploy-offline.sh                 # 一键部署
 
 - [EPP 与 vLLM 交互及 Token 流程详解](docs/EPP-VLLM-INTERACTION.zh.md)
   —— 含请求全链路、调度选路、token 请求/返回过程、关键日志与观测命令。
+## 11. 场景扩展（vLLM 跨节点 / PD 分离)
+
+- [场景总览](scenarios/README.md)
+  - **A. 跨节点分布式**：`scenarios/multi-node/`（LWS size=2，TP8+PP2，2×8 卡）
+  - **B. PD 分离**：`scenarios/pd-disagg/`（Prefill+Decode+CPU PD Proxy，NIXL KV）
+- 两个场景均为独立 release（`quickstart-mn` / `quickstart-pd`），均支持
+  `./deploy.sh` / `./deploy.sh uninstall`。
+- 新推理镜像导入：`scripts/import-image.sh`（保存离线 tar + 推送集群 registry）。

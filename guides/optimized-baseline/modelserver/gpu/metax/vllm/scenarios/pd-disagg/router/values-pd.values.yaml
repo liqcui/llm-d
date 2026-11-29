@@ -1,0 +1,17 @@
+## 场景 B：PD 分离的 InferencePool 配置
+## - EPP 只选 CPU PD Proxy（llm-d.ai/guide=vllm-pd），prefill/decode 不直接暴露
+## - 端口：Proxy 8000
+router:
+  modelServers:
+    targetPorts:
+      - number: 8000
+    matchLabels:
+      llm-d.ai/guide: vllm-pd
+  epp:
+    image:
+      registry: registry.cubestack.io:5000/mirrors/ghcr.io/llm-d
+      repository: llm-d-router-endpoint-picker
+      tag: v0.9.0
+      pullPolicy: IfNotPresent
+  proxy:
+    image: registry.cubestack.io:5000/mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5
