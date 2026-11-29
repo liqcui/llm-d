@@ -1,0 +1,23 @@
+## 镜像源：集群内 registry（registry.cubestack.io:5000/mirrors/…）
+## 说明：m.daocloud.io 在本集群 worker 上多次 TLS 握手超时；改用集群内
+##       registry（与平台自身镜像同源、节点可直连）。镜像已由 skopeo 灌入：
+##         mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0
+##         mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5（平台已有版本）
+##       EPP 上游为 v0.9.0；Envoy 上游 chart 默认 v1.33.2，registry 中现成
+##       v1.39.5（向后兼容 ext_proc/original_dst 配置）。
+router:
+  modelServers:
+    # 官方示例的 vLLM 端口是 25535（非 8000），InferencePool 必须指向同一端口
+    targetPorts:
+      - number: 25535
+    matchLabels:
+      llm-d.ai/guide: optimized-baseline
+  epp:
+    image:
+      registry: registry.cubestack.io:5000/mirrors/ghcr.io/llm-d
+      repository: llm-d-router-endpoint-picker
+      tag: v0.9.0
+      pullPolicy: IfNotPresent
+  # mergeOverwrite(preset, proxy) —— 此处的 image 覆盖 presets.envoy.image
+  proxy:
+    image: registry.cubestack.io:5000/mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5

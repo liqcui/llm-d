@@ -1,0 +1,6 @@
+# 离线部署物料清单（镜像 tar）
+# 格式: tar 文件名 | registry 内的目标仓库:tag | 来源
+vllm-metax_0.27.0.tar | suanova/vllm-metax:0.27.0-maca.ai3.8.2.302-torch2.10-py312-ubuntu22.04-amd64 | harbor.isuanova.com/suanova/vllm-metax（内网源）
+llm-d-router-endpoint-picker_v0.9.0.tar | mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0 | 集群 registry（原 ghcr.io/llm-d，经 DaoCloud 灌入）
+envoy_distroless-v1.39.5.tar | mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5 | 集群 registry（平台自带版本）
+busybox_1.38.0.tar | mirrors/docker.io/library/busybox:1.38.0 | 集群 registry（验证 Pod 用）
