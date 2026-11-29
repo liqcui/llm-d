@@ -25,9 +25,11 @@ sudo docker image inspect "$SRC" >/dev/null 2>&1 || {
   echo "[ERROR] 本机 docker daemon 中没有镜像: $SRC"; exit 1; }
 
 mkdir -p "$(dirname "$OUT")"
-if [[ ! -f "$OUT" ]]; then
-  echo "== 1/2 保存 docker-archive: $OUT"
-  sudo skopeo copy "docker-daemon:$SRC" "docker-archive:$OUT:$REF_BASE/$REPO:$TAG"
+if [[ ! -s "$OUT" ]]; then
+  echo "== 1/2 docker save -> $OUT"
+  # 打上 registry 引用后再 save，使 tar 内嵌离线引用
+  sudo docker tag "$SRC" "$REF_BASE/$REPO:$TAG"
+  sudo docker save -o "$OUT" "$REF_BASE/$REPO:$TAG"
 else
   echo "== 1/2 tar 已存在，跳过: $OUT"
 fi

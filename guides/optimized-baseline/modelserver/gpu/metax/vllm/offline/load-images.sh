@@ -25,16 +25,18 @@ if [[ -f "$IMAGES/SHA256SUMS" ]]; then
 fi
 
 push() {
-  local tar="$1" ref="$2"
+  local tar="$1" ref="$2" transport="docker-archive"
+  # 0.30.0 的 vllm tar 由 ctr 导出，为 OCI archive 格式
+  case "$tar" in vllm-metax_0.30*) transport="oci-archive" ;; esac
   [[ -f "$IMAGES/$tar" ]] || { echo "[ERROR] 缺少 $IMAGES/$tar"; exit 1; }
-  echo "== $tar -> $PUSH_REGISTRY/$ref"
+  echo "== $tar ($transport) -> $PUSH_REGISTRY/$ref"
   skopeo copy --dest-tls-verify=false --dest-no-creds \
-    "docker-archive:$IMAGES/$tar" "docker://$PUSH_REGISTRY/$ref"
+    "$transport:$IMAGES/$tar" "docker://$PUSH_REGISTRY/$ref"
 }
 
-VLLM_TAG="0.27.0-maca.ai3.8.2.302-torch2.10-py312-ubuntu22.04-amd64"
+VLLM_TAG="0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64"
 
-push "vllm-metax_0.27.0.tar" \
+push "vllm-metax_0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64.tar" \
      "suanova/vllm-metax:$VLLM_TAG"
 push "llm-d-router-endpoint-picker_v0.9.0.tar" \
      "mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0"

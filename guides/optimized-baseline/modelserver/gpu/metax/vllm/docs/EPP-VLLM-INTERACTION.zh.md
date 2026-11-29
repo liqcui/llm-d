@@ -500,7 +500,7 @@ curl -H "Authorization: Bearer $TOK" http://127.0.0.1:9090/metrics
 |---|---|
 | EPP 镜像 | `registry.cubestack.io:5000/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0` |
 | Envoy 镜像 | `registry.cubestack.io:5000/mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5` |
-| vLLM 镜像 | `registry.cubestack.io:5000/suanova/vllm-metax:0.27.0-maca.ai3.8.2.302-torch2.10-py312-ubuntu22.04-amd64` |
+| vLLM 镜像 | `registry.cubestack.io:5000/suanova/vllm-metax:0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64` |
 | 模型 | `/mnt/cephfs/models/DeepSeek-V4-Flash-0731-W8A8`（官方 286.5 GB） |
 | 推理参数 | `-tp 8 -pp 1 --port 25535 --max-model-len 65560 --no-enable-prefix-caching` 等官方参数 |
 | 命名空间 / Release | `llmd-system` / `quickstart` |

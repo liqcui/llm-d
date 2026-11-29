@@ -44,7 +44,7 @@ Client → Service quickstart-epp:80
 
 - 路由器：llm-d router standalone chart v0.9.0（本地 chart，见 `offline/charts/`）
 - EPP 插件：optimized-baseline（queue / kv-cache / prefix-cache / no-hit-lru）
-- 模型服务：`harbor.isuanova.com/suanova/vllm-metax:0.27.0-maca.ai3.8.2.302-…`
+- 模型服务：`registry.cubestack.io:5000/suanova/vllm-metax:0.30.0-maca.ai3.9.0.1010-…`
   （离线包中为 `registry.cubestack.io:5000/suanova/vllm-metax:…`）
 - 端口：vLLM 监听 **25535**（官方示例），InferencePool targetPorts 同步为 25535
 
@@ -54,7 +54,7 @@ Client → Service quickstart-epp:80
 |---|---|---|
 | EPP | `registry.cubestack.io:5000/mirrors/ghcr.io/llm-d/llm-d-router-endpoint-picker:v0.9.0` | `llm-d-router-endpoint-picker_v0.9.0.tar`（72 MB） |
 | Envoy | `registry.cubestack.io:5000/mirrors/docker.io/envoyproxy/envoy:distroless-v1.39.5` | `envoy_distroless-v1.39.5.tar`（117 MB） |
-| vLLM-MetaX | 在线：`harbor.isuanova.com/suanova/vllm-metax:0.27.0-…`；离线：`registry.cubestack.io:5000/suanova/vllm-metax:0.27.0-…` | `vllm-metax_0.27.0.tar`（约 24 GB） |
+| vLLM-MetaX | `registry.cubestack.io:5000/suanova/vllm-metax:0.30.0-maca.ai3.9.0.1010-…` | `vllm-metax_0.30.0-….tar`（14 GB，OCI archive） |
 | 验证 Pod | `registry.cubestack.io:5000/mirrors/docker.io/library/busybox:1.38.0` | `busybox_1.38.0.tar`（4.5 MB） |
 | Router chart | `llm-d-router-standalone:v0.9.0`（本地 tgz） | `charts/llm-d-router-standalone-v0.9.0.tgz` |
 | GAIE CRD | v1.5.0（本地 yaml） | `crds/v1-manifests.yaml` |

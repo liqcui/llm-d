@@ -18,12 +18,13 @@ IMG="$DIR/images"
 mkdir -p "$IMG"
 
 SRC_REGISTRY="${SRC_REGISTRY:-10.66.3.39:31148}"
-VLLM_TAG="0.27.0-maca.ai3.8.2.302-torch2.10-py312-ubuntu22.04-amd64"
+VLLM_TAG="0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64"
 REF_BASE="registry.cubestack.io:5000"
 
-echo "== vllm-metax（harbor 内网源，24GB）"
-skopeo copy "docker://harbor.isuanova.com/suanova/vllm-metax:$VLLM_TAG" \
-  "docker-archive:$IMG/vllm-metax_0.27.0.tar:$REF_BASE/suanova/vllm-metax:$VLLM_TAG"
+echo "== vllm-metax（新推理镜像：先 docker pull cr.metax-tech.com 并用 ctr 推入集群 registry）"
+skopeo copy --src-tls-verify=false \
+  "docker://$SRC_REGISTRY/suanova/vllm-metax:$VLLM_TAG" \
+  "docker-archive:$IMG/vllm-metax_${VLLM_TAG}.tar:$REF_BASE/suanova/vllm-metax:$VLLM_TAG"
 
 echo "== EPP（集群 registry 中已导入）"
 skopeo copy --src-tls-verify=false \
