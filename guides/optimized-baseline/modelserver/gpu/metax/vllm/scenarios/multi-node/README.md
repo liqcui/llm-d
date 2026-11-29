@@ -52,6 +52,18 @@ wget -qO- --header 'Content-Type: application/json' \
   "http://$IP/v1/completions"
 ```
 
+## 实测部署记录
+
+本场景已在当前集群实测通过（llm-d **v1.0.0** + vLLM-MetaX **0.30.0**）：
+
+- leader（PP0）落在 worker02 `10.66.3.40:8000`，worker（PP1）落在 worker01 `10.66.3.39`
+- 两 Pod 均 `1/1 Ready`；端到端 `system_fingerprint: vllm-0.30.0-tp8-pp2`
+- 关键前提：**`hostNetwork: true` + `ClusterFirstWithHostNet`**（RoCE/MCCL 跨节点），
+  以及 `rdma/roce_shared_devices: 2`
+- 首次启动约 25–30 分钟（286.5 GB 权重 + TileLang JIT）
+- 详细过程、日志与故障修复见
+  [docs/PP2-CROSS-NODE.zh.md](../../docs/PP2-CROSS-NODE.zh.md)
+
 ## 说明
 
 - PP2 下不使用 `FULL_AND_PIECEWISE`（vLLM 全量 CUDA Graph 不支持流水并行），

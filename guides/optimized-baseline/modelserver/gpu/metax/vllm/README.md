@@ -193,7 +193,13 @@ SKIP_IMAGES=1 ./deploy-offline.sh                 # 一键部署
 
 - [场景总览](scenarios/README.md)
   - **A. 跨节点分布式**：`scenarios/multi-node/`（LWS size=2，TP8+PP2，2×8 卡）
+    —— **已实测**（llm-d v1.0.0 + vLLM 0.30.0；见
+    [docs/PP2-CROSS-NODE.zh.md](docs/PP2-CROSS-NODE.zh.md)）
   - **B. PD 分离**：`scenarios/pd-disagg/`（Prefill+Decode+CPU PD Proxy，NIXL KV）
+    —— **已实测**（NIXL KV 传输 2588 MB/s；见
+    [docs/PD-DISAGG.zh.md](docs/PD-DISAGG.zh.md)）
+- EPP 与 PP2 / PD 的交互与路由选择：见
+  [docs/EPP-VLLM-INTERACTION.zh.md](docs/EPP-VLLM-INTERACTION.zh.md) 第 9/10 章
 - 两个场景均为独立 release（`quickstart-mn` / `quickstart-pd`），均支持
   `./deploy.sh` / `./deploy.sh uninstall`。
 - 新推理镜像导入：`scripts/import-image.sh`（保存离线 tar + 推送集群 registry）。

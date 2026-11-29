@@ -404,6 +404,11 @@ vllm:inter_token_latency_seconds_sum{…} 2.0280675520189106
 | `Request latency values are invalid for TPOT calculation` | error | **非流式请求的正常告警**（首 token 时间==完成时间） |
 | `Refreshed metrics` / `Current Pods and metrics gathered` | trace | 拉取 vLLM `/metrics` 的状态快照（v=5 时刷屏） |
 
+> **EPP v1.0 日志格式**：JSON 结构变为
+> `{"severity_text":"DEBUG","body":"EPP received request","service.name":"llm-d-epp",
+> "x-request-id":"…","eppRequestID":"…"}`；上表的 msg 内容不变，
+> 可用 `x-request-id`（客户端/Envoy）与 `eppRequestID`（EPP 内部）双 ID 关联。
+
 ### 5.2 vLLM（`deploy/quickstart-metax-vllm`）
 
 | 日志 | 含义 |
@@ -504,4 +509,185 @@ curl -H "Authorization: Bearer $TOK" http://127.0.0.1:9090/metrics
 | 模型 | `/mnt/cephfs/models/DeepSeek-V4-Flash-0731-W8A8`（官方 286.5 GB） |
 | 推理参数 | `-tp 8 -pp 1 --port 25535 --max-model-len 65560 --no-enable-prefix-caching` 等官方参数 |
 | 命名空间 / Release | `llmd-system` / `quickstart` |
-| EPP Service | `quickstart-epp`（ClusterIP，80 → Envoy 8081） |
+| EPP Service | 单机 `quickstart-epp`；跨节点 `quickstart-mn-epp`；PD `quickstart-pd-epp` |
+| Router Chart | `llm-d-router-standalone:v1.0.0` |
+| 当前实测场景 | 跨节点 PP2（release `quickstart-mn`）；PD（release `quickstart-pd`） |
+
+---
+
+## 9. 跨节点 PP2：EPP 交互与路由选择
+
+> 对应场景 `scenarios/multi-node/`，实测记录见 [PP2-CROSS-NODE.zh.md](PP2-CROSS-NODE.zh.md)。
+
+### 9.1 端点模型：EPP 只看得到 leader
+
+PP2 由 `LeaderWorkerSet(size=2)` 产生两个 Pod：
+
+| Pod | 角色 | 是否对外 |
+|---|---|---|
+| `…-vllm-0`（leader） | PP rank 0，监听 8000，TP8 | ✅ 唯一 endpoint |
+| `…-vllm-0-1`（worker） | PP rank 1，`--headless`，只参与流水线 | ❌ 不是 endpoint |
+
+InferencePool 通过标签只选 leader：
+
+```yaml
+selector:
+  matchLabels:
+    llm-d.ai/guide: vllm-multinode
+    leaderworkerset.sigs.k8s.io/worker-index: "0"
+targetPorts: [{number: 8000}]
+```
+
+因此 **PP2 的内部并行（TP8 节点内 + PP2 跨节点、NCCL/MCCL 通信）对 EPP 完全透明**；
+EPP 看到的只是一个 `NodeIP:8000` 的 OpenAI 端点（hostNetwork 下 Pod IP = 节点 IP）。
+
+### 9.2 单请求的路由选择流程
+
+1. Envoy `ext_proc` 把请求头 + body 发给 EPP（gRPC 9002）；
+2. EPP 解析 `model` 与 prompt；`approx-prefix-cache-producer` 把 prompt 近似切块；
+3. 对候选 endpoint（本例只有 leader 一个）运行 scorer：
+   - `queue-scorer`（权重 2）：`vllm:num_requests_running/waiting`
+   - `kv-cache-utilization-scorer`（2）：`vllm:kv_cache_usage_perc`
+   - `prefix-cache-scorer`（3）：prompt 块与前缀缓存亲和
+   - `no-hit-lru-scorer`（2）：冷请求分散
+4. `max-score-picker` 取最高分（单副本时恒为该 leader）；
+5. EPP 注入 `x-gateway-destination-endpoint=<leader NodeIP>:8000`，Envoy `ORIGINAL_DST` 转发；
+6. leader 内部把请求喂给 PP0，PP0 与 PP1 通过 MCCL/RoCE 流水线协作，token 由 leader 返回；
+7. EPP 观察响应（usage/字节数）并记录 TTFT/TPOT。
+
+> 若扩到多个 PP2 group（多个 LWS replicas），每个 group 的 leader 各是一个 endpoint，
+> 上述 scorer 就会在这些 leader 之间做真正的负载/缓存感知选路；worker 永远不参与。
+
+### 9.3 PP2 实测关键日志
+
+```text
+# leader 初始化（world_size=16 = TP8 × PP2）
+(Worker pid=1021) INFO ... world_size=16 rank=0 local_rank=0
+  distributed_init_method=tcp://quickstart-mn-vllm-0.quickstart-mn-vllm.llmd-system:29501 backend=nccl
+
+# PP 层划分
+(Worker_PP1_TP1 pid=738) INFO ... Hidden layers were unevenly partitioned: [22,21].
+
+# 权重加载 / JIT warmup
+(Worker_PP0_TP0 pid=1021) Loading safetensors checkpoint shards: 36% Completed | 17/47 [06:24<11:17]
+(Worker_PP0_TP0 pid=1021) INFO ... [kernel_warmup.py:172] JIT kernel warmup starting.
+
+# 验证响应
+"system_fingerprint":"vllm-0.30.0-tp8-pp2-95a2ea7b"
+```
+
+### 9.4 为什么必须 hostNetwork
+
+overlay 网络下 Pod 只有 Multus 地址，没有宿主 RoCE 接口，MCCL 建连失败：
+
+```text
+RuntimeError: NCCL error: internal error
+MCCL WARN Failed to execute operation Connect from rank 0, retcode 2
+MCCL WARN socketProgress: Connection closed by remote peer
+```
+
+修复：LWS Pod 模板加 `hostNetwork: true` + `dnsPolicy: ClusterFirstWithHostNet`，
+并申请 `rdma/roce_shared_devices: 2`。修复后 EPP 视角不变（仍是 leader:8000），
+但 PP2 数据面才真正可用。
+
+---
+
+## 10. PD 分离：EPP 交互与路由选择
+
+> 对应场景 `scenarios/pd-disagg/`（Prefill TP8 + Decode TP8 + CPU PD Proxy，NIXL）；
+> 实测记录见 [PD-DISAGG.zh.md](PD-DISAGG.zh.md)。
+
+### 10.1 端点模型：EPP 只选 PD Proxy
+
+PD 场景有三个工作负载：
+
+| 工作负载 | 标签 | 是否 endpoint |
+|---|---|---|
+| Prefill Deployment（TP8，KV producer） | `llm-d.ai/guide=vllm-pd-internal` | ❌ |
+| Decode Deployment（TP8，KV consumer） | `llm-d.ai/guide=vllm-pd-internal` | ❌ |
+| PD Proxy（CPU，OpenAI 入口） | `llm-d.ai/guide=vllm-pd` | ✅ |
+
+InferencePool：
+
+```yaml
+selector:
+  matchLabels:
+    llm-d.ai/guide: vllm-pd
+targetPorts: [{number: 8000}]
+```
+
+EPP 只面对 CPU Proxy；prefill/decode 通过 ClusterIP Service 由 Proxy 调用，
+**不进入 EPP 的候选集**。
+
+### 10.2 PD 请求时序（Proxy 握手）
+
+```text
+Client ──/v1/completions──► EPP ──► Proxy
+Proxy ──① 原请求 + max_tokens=1 + kv_transfer_params={"do_remote_decode":true}──► Prefill
+Prefill ──② 计算 prompt KV，返回 remote_block_ids/engine/host/port/tp_size/num_tokens──► Proxy
+Proxy ──③ 原始请求 + 上述 kv_transfer_params──► Decode
+Decode ──④ 通过 NIXL 从 Prefill 拉取 KV（side channel 5600），不再重算 prompt──►
+Decode ──⑤ 生成 token，经 Proxy/EPP 流式返回──► Client
+```
+
+- prefill 自身输出不返回客户端；
+- 若 prefill 响应缺少 `kv_transfer_params`，Proxy 直接报错（不静默退化为纯 decode）；
+- `/metrics` 等非编排路径由 Proxy 透传给 decode，因此 EPP 的 metrics-data-source 正常。
+
+### 10.3 路由选择流程
+
+- **候选集**：满足 `llm-d.ai/guide=vllm-pd` 的 Proxy Pod（通常 1 个）；
+- **打分数据**：EPP 抓取 Proxy `:8000/metrics`（透传 decode 指标），
+  得到 decode 的 `num_requests_running/waiting`、`kv_cache_usage_perc` 等；
+- **前缀分数**：prompt 由 EPP 在 Proxy 层解析并切块（与 PP2 相同）；
+- **选路**：`max-score-picker` 选 Proxy；注入 `x-gateway-destination-endpoint=<proxyIP>:8000`；
+- Proxy 内部再做 **prefill → decode** 的固定编排（这一步不是 EPP 的选路）。
+
+> 若要扩展到多组 PD（多个 Proxy/多组 prefill+decode），EPP 会在多个 Proxy 之间打分选路；
+> prefill/decode 的配对关系由每组 Proxy 的 `PREFILL_URL`/`DECODE_URL` 决定。
+>
+> 另一种是 llm-d 原生的 PD 路由：用 `prefill-filter`/`decode-filter` + 两个池/角色标签，
+> 由 EPP 直接先选 prefill 再选 decode（本仓库 sglang metax 指南即此模式）。
+> vLLM 的 PD 需要 `do_remote_decode` 握手，故本场景把握手封装在 CPU Proxy 中，
+> 对 EPP 暴露为单个 OpenAI endpoint。
+
+### 10.4 PD 实测关键日志
+
+**Proxy（一次请求的握手）**：
+
+```text
+prefill ok: engine=d3a976c8-2479-499b-8851-c6ce30211008 host=10.66.3.39:5600 tp=8 blocks=5 tokens=6
+"POST /v1/completions HTTP/1.1" 200 856 "-" "Wget"
+```
+
+**Prefill（NIXL producer 初始化）**：
+
+```text
+Creating v1 connector with name: NixlPullConnector and engine_id: d3a976c8-2479-499b-8851-c6ce30211008
+Initializing NIXL Scheduler d3a976c8-2479-499b-8851-c6ce30211008
+```
+
+**Decode（KV 传输指标）**：
+
+```text
+KV Transfer metrics: Num successful transfers=8, Avg xfer time (ms)=3.554,
+  P90 xfer time (ms)=6.28, Avg MB per transfer=9.2, Throughput (MB/s)=2588.323,
+  Avg number of descriptors=259.0
+External prefix cache hit rate: 100.0%
+```
+
+**响应**：`system_fingerprint: vllm-0.30.0-tp8-0764f365`（每组单节点 TP8，不跨节点；
+与 PP2 的 `tp8-pp2` 形成对比）。
+
+详见 [PD-DISAGG.zh.md](PD-DISAGG.zh.md)。
+
+### 10.5 PP2 vs PD 对比
+
+| 维度 | PP2（跨节点） | PD 分离 |
+|---|---|---|
+| EPP 看到的 endpoint | LWS leader（1 个/group） | PD Proxy（1 个/组） |
+| 跨节点通信 | MCCL/NCCL（流水线） | NIXL（KV 传输） |
+| EPP 选路对象 | leader Pod | Proxy Pod |
+| 内部编排 | vLLM PP（对 EPP 透明） | Proxy 的 prefill→decode 握手 |
+| hostNetwork | 必须（RoCE） | 必须（NIXL/RoCE） |
+| 扩展方式 | 增加 LWS replicas（多 leader） | 增加 PD 组/Proxy 副本 |

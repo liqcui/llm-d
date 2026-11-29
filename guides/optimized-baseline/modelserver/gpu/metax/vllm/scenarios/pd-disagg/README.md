@@ -65,6 +65,18 @@ wget -qO- --header 'Content-Type: application/json' \
 
 Proxy 日志会打印 PD 握手信息（engine/host/port/blocks/tokens）。
 
+## 实测部署记录
+
+本场景已在当前集群实测通过（llm-d **v1.0.0** + vLLM-MetaX **0.30.0**）：
+
+- Prefill（worker01，hostNetwork 10.66.3.39:8000）与 Decode（worker02，
+  10.66.3.40:8000）均 `1/1 Ready`；Proxy `1/1`，EPP `2/2`
+- Proxy 握手：`prefill ok: engine=… host=10.66.3.39:5600 tp=8 blocks=5 tokens=6`
+- Decode KV：8 次传输，平均 9.2 MB/次，**2588 MB/s**，
+  `External prefix cache hit rate: 100%`
+- 端到端 `system_fingerprint: vllm-0.30.0-tp8`
+- 详细日志与排障见 [docs/PD-DISAGG.zh.md](../../docs/PD-DISAGG.zh.md)
+
 ## 说明
 
 - Proxy 的 `/metrics` 透传 decode 的 `/metrics`，EPP 的 metrics-data-source 可正常工作。

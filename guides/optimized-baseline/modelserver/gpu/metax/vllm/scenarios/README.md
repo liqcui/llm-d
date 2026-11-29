@@ -5,8 +5,8 @@
 
 | 场景 | 目录 | 工作负载 | GPU | 端口 | 说明 |
 |---|---|---|---|---|---|
-| A. 跨节点分布式 | `multi-node/` | LeaderWorkerSet size=2（TP8+PP2，nnodes=2） | 2 节点 × 8 卡 | 8000 | leader 对外，worker headless |
-| B. PD 分离 | `pd-disagg/` | Prefill Deployment + Decode Deployment + CPU PD Proxy | 2 节点 × 8 卡 + 1 CPU Pod | 8000 | NIXL KV 传输；EPP 只选 Proxy |
+| A. 跨节点分布式 | `multi-node/` | LeaderWorkerSet size=2（TP8+PP2，nnodes=2） | 2 节点 × 8 卡 | 8000 | **已实测**（v1.0.0 + 0.30.0，hostNetwork，PP2）；见 [PP2 记录](../../docs/PP2-CROSS-NODE.zh.md) |
+| B. PD 分离 | `pd-disagg/` | Prefill Deployment + Decode Deployment + CPU PD Proxy | 2 节点 × 8 卡 + 1 CPU Pod | 8000 | NIXL KV 传输；EPP 只选 Proxy；hostNetwork；**已实测**（2588 MB/s）；见 [PD 记录](../../docs/PD-DISAGG.zh.md) |
 
 ## 共同点
 
